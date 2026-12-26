@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           cd /opt/stacks/apps/buddybud-sidang
-          git pull --ff-only
+          git -c safe.directory=/opt/stacks/apps/buddybud-sidang pull --ff-only
           docker compose up -d --build
           for i in $(seq 1 24); do
             status="$(docker inspect -f '{{.State.Health.Status}}' buddybud-sidang 2>/dev/null || echo 'starting')"
