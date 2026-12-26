@@ -1,5 +1,6 @@
 services:
   buddybud-sidang:
+    image: ghcr.io/mrfroglab/buddybud-deadline-studio:latest
     build:
       context: .
       dockerfile: Dockerfile
