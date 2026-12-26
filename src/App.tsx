@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award,
   Cpu,
+  Download,
   Pause,
   Play,
   RefreshCw,
@@ -27,6 +28,12 @@ import {
   StudentAvatar,
 } from './components/StudioIcons';
 import { studioAudio } from './game/audio';
+import {
+  downloadCertificatePng,
+  getBestScore,
+  reportPlay,
+  updateBestScore,
+} from './game/hub';
 import {
   DIFFICULTIES,
   DOSBING_MESSAGES,
@@ -120,6 +127,13 @@ export default function App() {
   const [cooldowns, setCooldowns] =
     useState<Record<EmergencyActionKey, number>>(INITIAL_COOLDOWNS);
   const [stats, setStats] = useState<GameStats>(INITIAL_STATS);
+  const [bestScore, setBestScore] = useState<number>(() => getBestScore());
+
+  useEffect(() => {
+    if (stats.score > 0) {
+      setBestScore(updateBestScore(stats.score));
+    }
+  }, [stats.score]);
   const [activeCrisis, setActiveCrisis] = useState<ActiveCrisis | null>(null);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [shaking, setShaking] = useState(false);
@@ -145,6 +159,10 @@ export default function App() {
   const lastCrisisTypeRef = useRef<CrisisType | null>(null);
   const lastTickSecRef = useRef<number>(-1);
   const mosquitoMoveTimerRef = useRef<number | null>(null);
+  const clearLineTimeoutRef = useRef<number | null>(null);
+  const cooldownsRef = useRef<Record<EmergencyActionKey, number>>(INITIAL_COOLDOWNS);
+  const touchActiveRef = useRef(false);
+  const skipClickUntilRef = useRef(0);
 
   gridRef.current = grid;
   screenRef.current = screen;
@@ -157,6 +175,7 @@ export default function App() {
   statsRef.current = stats;
   lofiRef.current = lofiBuffSec;
   difficultyRef.current = difficulty;
+  cooldownsRef.current = cooldowns;
 
   const diffConfig = DIFFICULTIES[difficulty];
   const currentPiece = queue[0] ?? null;
@@ -187,6 +206,9 @@ export default function App() {
       studioAudio.stopFan();
       if (mosquitoMoveTimerRef.current) {
         window.clearInterval(mosquitoMoveTimerRef.current);
+      }
+      if (clearLineTimeoutRef.current) {
+        window.clearTimeout(clearLineTimeoutRef.current);
       }
     };
   }, []);
@@ -258,6 +280,7 @@ export default function App() {
       };
 
       const updated = saveCertificate(record);
+      setBestScore(updateBestScore(record.score));
       setCertificates(updated);
       setLatestCertificate(record);
       setProgress(100);
@@ -334,7 +357,11 @@ export default function App() {
       );
       showBanner(`Zona Denah Approved! +${totalLines * 20}% Progress`);
 
-      window.setTimeout(() => {
+      if (clearLineTimeoutRef.current) {
+        window.clearTimeout(clearLineTimeoutRef.current);
+      }
+      clearLineTimeoutRef.current = window.setTimeout(() => {
+        clearLineTimeoutRef.current = null;
         setGrid((prev) => {
           const cloned = prev.map((r) => r.map((cell) => (cell ? { ...cell } : null)));
           coords.forEach((key) => {
@@ -361,6 +388,7 @@ export default function App() {
       setDifficulty(chosen);
       difficultyRef.current = chosen;
       studioAudio.unlock();
+      reportPlay();
 
       const cfg = DIFFICULTIES[chosen];
       const freshGrid = createEmptyGrid();
@@ -383,8 +411,13 @@ export default function App() {
       mentalRef.current = 100;
       setLofiBuffSec(0);
       lofiRef.current = 0;
+      if (clearLineTimeoutRef.current) {
+        window.clearTimeout(clearLineTimeoutRef.current);
+        clearLineTimeoutRef.current = null;
+      }
       setRenderCooldownSec(0);
       setCooldowns({ ...INITIAL_COOLDOWNS });
+      cooldownsRef.current = { ...INITIAL_COOLDOWNS };
       setStats({ ...INITIAL_STATS });
       statsRef.current = { ...INITIAL_STATS };
       setActiveCrisis(null);
@@ -873,14 +906,18 @@ export default function App() {
   const handleEmergencyAction = useCallback(
     (key: EmergencyActionKey) => {
       if (screenRef.current !== 'PLAYING') return;
-      if (cooldowns[key] > 0) return;
+      if (cooldownsRef.current[key] > 0) return;
       if (activeCrisisRef.current?.type === 'AUTOCAD_FREEZE') return;
 
       const cfg = EMERGENCY_ACTIONS.find((a) => a.key === key);
       if (!cfg) return;
 
       studioAudio.playAction(key);
-      setCooldowns((prev) => ({ ...prev, [key]: cfg.cooldownSec }));
+      setCooldowns((prev) => {
+        const next = { ...prev, [key]: cfg.cooldownSec };
+        cooldownsRef.current = next;
+        return next;
+      });
 
       if (key === 'kopi') {
         const nextCaff = clamp(caffeineRef.current + 30, 0, 100);
@@ -956,7 +993,7 @@ export default function App() {
         showBanner('Playlist Lo-Fi / Dangdut Koplo ON! +25% Mental · Kafein melambat 8 dtk');
       }
     },
-    [addFloatingText, addProgress, checkAndClearLines, cooldowns, finishGameOver, showBanner],
+    [addFloatingText, addProgress, checkAndClearLines, finishGameOver, showBanner],
   );
 
   // Crisis handlers
@@ -1083,6 +1120,69 @@ export default function App() {
     }
     setCertificates([]);
   };
+
+  const parseCellAtPoint = useCallback(
+    (clientX: number, clientY: number): { row: number; col: number } | null => {
+      const el = document.elementFromPoint(clientX, clientY);
+      const cellEl = el?.closest<HTMLElement>('[data-grid-cell]');
+      const key = cellEl?.dataset.gridCell;
+      if (!key) return null;
+      const [row, col] = key.split('-').map(Number);
+      if (Number.isNaN(row) || Number.isNaN(col)) return null;
+      return { row, col };
+    },
+    [],
+  );
+
+  const handleGridPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch') return;
+      if (screenRef.current !== 'PLAYING') return;
+      if (activeCrisisRef.current?.type === 'AUTOCAD_FREEZE') return;
+      const cell = parseCellAtPoint(e.clientX, e.clientY);
+      if (!cell) return;
+      touchActiveRef.current = true;
+      setHoverCell(cell);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore if capture unsupported
+      }
+    },
+    [parseCellAtPoint],
+  );
+
+  const handleGridPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch' || !touchActiveRef.current) return;
+      const cell = parseCellAtPoint(e.clientX, e.clientY);
+      setHoverCell(cell);
+    },
+    [parseCellAtPoint],
+  );
+
+  const handleGridPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch' || !touchActiveRef.current) return;
+      touchActiveRef.current = false;
+      skipClickUntilRef.current = Date.now() + 350;
+      const cell = parseCellAtPoint(e.clientX, e.clientY);
+      setHoverCell(null);
+      if (
+        cell &&
+        currentPiece &&
+        canPlacePiece(gridRef.current, currentPiece.matrix, cell.row, cell.col)
+      ) {
+        placePieceAt(cell.row, cell.col);
+      }
+    },
+    [currentPiece, parseCellAtPoint, placePieceAt],
+  );
+
+  const handleGridPointerCancel = useCallback(() => {
+    touchActiveRef.current = false;
+    setHoverCell(null);
+  }, []);
 
   const caffStatus = getMeterStatus(caffeine, false);
   const tempStatus = getMeterStatus(laptopTemp, true);
@@ -1250,12 +1350,17 @@ export default function App() {
               Mulai Lembur Sekarang
             </button>
 
-            {/* Archive certificates button */}
+            {/* Archive certificates & best score */}
+            <div className="mt-2.5 flex items-center justify-between gap-2 border border-slate-900 bg-white/90 px-3 py-1.5 font-mono-tech text-[11px]">
+              <span className="text-slate-600">Skor Terbaik Lokal</span>
+              <strong className="text-slate-900">{bestScore} pts</strong>
+            </div>
+
             {certificates.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowArchiveModal(true)}
-                className="mt-2.5 flex w-full items-center justify-center gap-1.5 border border-slate-900 bg-white/90 py-2 font-mono-tech text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-slate-900 bg-white/90 py-2 font-mono-tech text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
               >
                 <Trophy className="h-3.5 w-3.5 text-amber-600" />
                 Lihat Arsip Sertifikat Sidang ({certificates.length})
@@ -1427,8 +1532,12 @@ export default function App() {
                 </div>
 
                 <div
-                  className="relative"
+                  className="relative touch-none select-none"
                   onMouseLeave={() => setHoverCell(null)}
+                  onPointerDown={handleGridPointerDown}
+                  onPointerMove={handleGridPointerMove}
+                  onPointerUp={handleGridPointerUp}
+                  onPointerCancel={handleGridPointerCancel}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     rotateCurrentPiece();
@@ -1467,9 +1576,13 @@ export default function App() {
                             <button
                               key={coordKey}
                               type="button"
+                              data-grid-cell={coordKey}
                               onMouseEnter={() => setHoverCell({ row: r, col: c })}
                               onFocus={() => setHoverCell({ row: r, col: c })}
-                              onClick={() => placePieceAt(r, c)}
+                              onClick={() => {
+                                if (Date.now() < skipClickUntilRef.current) return;
+                                placePieceAt(r, c);
+                              }}
                               aria-label={`Sel ${String.fromCharCode(65 + r)}${c + 1}${cell ? `, terisi ${cell.type}` : ', kosong'}`}
                               className={`relative aspect-square w-full overflow-hidden border-2 transition-colors duration-75 cursor-pointer ${cellBg} ${
                                 isClearing
@@ -1522,9 +1635,9 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mt-2 flex items-center justify-between font-mono-tech text-[9px] text-emerald-100/90">
-                <span>Klik/tap grid untuk pasang · Klik kanan / R = putar</span>
-                <span>Approved: {stats.linesCleared}</span>
+              <div className="mt-2 flex items-center justify-between gap-2 font-mono-tech text-[9px] text-emerald-100/90">
+                <span>Ketuk atau geser di grid · Klik kanan / R = putar</span>
+                <span className="shrink-0">Approved: {stats.linesCleared}</span>
               </div>
             </section>
 
@@ -1661,9 +1774,38 @@ export default function App() {
           </div>
         )}
 
-        {/* Footer subtle tip */}
-        <footer className="mt-2.5 text-center font-mono-tech text-[10px] font-medium text-amber-100/90 drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)]">
-          Deadline Studio · Auto-save Sertifikat ke LocalStorage
+        {/* Footer kredit & navigasi Buddybud */}
+        <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-2 border-slate-900 bg-[#f8f5ec] px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] font-mono-tech text-[11px] text-slate-700 shadow-[3px_3px_0_#0f172a]">
+          <div className="leading-snug">
+            <span>Terbaik: </span>
+            <strong className="text-slate-950">{Math.max(bestScore, stats.score)}</strong>
+            <span className="mx-1.5 text-slate-400">·</span>
+            <span>
+              Karya asli{' '}
+              <a
+                href="https://github.com/nabighahnailatulchrisnagara/nabighahnailatulchrisnagara"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-slate-900 underline hover:text-emerald-800"
+              >
+                Nabighah
+              </a>
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="https://buddybud.hallojanu.me"
+              className="font-bold text-slate-900 underline hover:text-emerald-800"
+            >
+              Kembali ke Buddybud
+            </a>
+            <a
+              href="https://buddybud.hallojanu.me/?vote=sidang"
+              className="border-2 border-slate-900 bg-amber-300 px-2 py-0.5 font-bold text-slate-950 hover:bg-amber-200"
+            >
+              Vote game ini
+            </a>
+          </div>
         </footer>
       </main>
 
@@ -1721,6 +1863,7 @@ export default function App() {
         <VictoryModal
           certificate={latestCertificate}
           history={certificates}
+          bestScore={bestScore}
           onPlayAgain={() => startGame(difficulty)}
           onGoHome={() => setScreen('TITLE')}
           onClearHistory={handleClearHistory}
@@ -1734,6 +1877,7 @@ export default function App() {
           progress={progress}
           clock={studioClock}
           stats={stats}
+          bestScore={bestScore}
           onPlayAgain={() => startGame(difficulty)}
           onGoHome={() => setScreen('TITLE')}
         />
@@ -1741,8 +1885,8 @@ export default function App() {
 
       {/* Certificate Archive Viewer from Title Screen */}
       {showArchiveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
-          <div className="kalkir-panel w-full max-w-md border-2 border-slate-900 p-4 shadow-[6px_6px_0_#0f172a]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/70 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="kalkir-panel my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto border-2 border-slate-900 p-4 shadow-[6px_6px_0_#0f172a]">
             <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2">
               <div className="flex items-center gap-2">
                 <Award className="h-5 w-5 text-emerald-800" />
@@ -1777,13 +1921,23 @@ export default function App() {
                         {cert.difficultyLabel} · {cert.finishedClock} WIB · {cert.dateLabel}
                       </p>
                     </div>
-                    <div className="shrink-0 text-right font-mono-tech">
-                      <div className="border-2 border-slate-900 bg-emerald-100 px-2 py-0.5 text-sm font-extrabold text-emerald-900">
-                        {cert.grade}
+                    <div className="flex shrink-0 items-center gap-2 text-right font-mono-tech">
+                      <div>
+                        <div className="border-2 border-slate-900 bg-emerald-100 px-2 py-0.5 text-sm font-extrabold text-emerald-900">
+                          {cert.grade}
+                        </div>
+                        <div className="mt-0.5 text-[10px] font-bold text-slate-700">
+                          {cert.score} pts
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-[10px] font-bold text-slate-700">
-                        {cert.score} pts
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => downloadCertificatePng(cert)}
+                        aria-label={`Unduh sertifikat grade ${cert.grade} skor ${cert.score}`}
+                        className="flex h-9 w-9 items-center justify-center border-2 border-slate-900 bg-sky-100 text-slate-900 hover:bg-sky-200 cursor-pointer"
+                      >
+                        <Download className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
                 ))
@@ -1792,7 +1946,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowArchiveModal(false)}
-              className="btn-tactile mt-3 w-full border-2 border-slate-900 bg-slate-900 py-2 font-mono-tech text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+              className="btn-tactile mt-3 min-h-[40px] w-full border-2 border-slate-900 bg-slate-900 py-2 font-mono-tech text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
             >
               Tutup Arsip
             </button>

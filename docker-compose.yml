@@ -1,0 +1,20 @@
+services:
+  buddybud-sidang:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: buddybud-sidang
+    restart: unless-stopped
+    networks:
+      - gateway-net
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  gateway-net:
+    external: true
