@@ -1,0 +1,6 @@
+{
+  "name": "DEADLINE STUDIO: H-1 Sidang",
+  "description": "Game web strategi, manajemen waktu, dan puzzle penataan denah/maket 2D bertema lembur H-1 sidang mahasiswa Arsitektur Indonesia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

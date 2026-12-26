@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #6b4c35;
+    color: #0f172a;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm wooden studio drafting desk background */
+.studio-desk-bg {
+  background-color: #7c583c;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 240, 200, 0.22), transparent 58%),
+    radial-gradient(ellipse at 15% 85%, rgba(40, 24, 12, 0.35), transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(56, 34, 18, 0.08) 0px,
+      rgba(56, 34, 18, 0.08) 2px,
+      transparent 2px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 224, 180, 0.04) 0px,
+      rgba(255, 224, 180, 0.04) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+}
+
+/* Semi-transparent tracing paper (kertas kalkir) panel */
+.kalkir-panel {
+  background-color: rgba(250, 248, 242, 0.94);
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Architectural green cutting mat surface */
+.cutting-mat {
+  background-color: #14532d;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(250, 204, 21, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 204, 21, 0.22) 1px, transparent 1px);
+  background-size:
+    12px 12px,
+    12px 12px,
+    60px 60px,
+    60px 60px;
+}
+
+/* Tactile button shadow */
+.btn-tactile {
+  box-shadow: 0 3px 0 #0f172a;
+  transition: transform 100ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #0f172a;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0f172a;
+}
+
+/* Architectural block surface hatches */
+.hatch-massa {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.18) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+.hatch-atap {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.14),
+    rgba(15, 23, 42, 0.14) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.92);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.98);
+  }
+}
+
+.animate-float-up {
+  animation: floatUpFade 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cellPlacePop {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+  65% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-cell-pop {
+  animation: cellPlacePop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lineClearFlash {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.animate-line-clear {
+  animation: lineClearFlash 340ms ease-out forwards;
+}
+
+@keyframes shakeHard {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
+}
+
+.animate-shake {
+  animation: shakeHard 340ms ease-in-out;
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translateY(2px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}
+
+.animate-steam {
+  animation: steamRise 1.6s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-fan {
+  animation: spinSlow 0.45s linear infinite;
+}
+
+.animate-spin-fan-fast {
+  animation: spinSlow 0.16s linear infinite;
+}
+
+@keyframes wingFlutter {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.25); }
+}
+
+.animate-wing {
+  animation: wingFlutter 0.09s linear infinite;
+}
+
+@keyframes waSlideIn {
+  0% {
+    transform: translateY(-18px) scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-wa-in {
+  animation: waSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes windSwipe {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.animate-wind {
+  animation: windSwipe 650ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
