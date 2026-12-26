@@ -80,6 +80,41 @@
     60px 60px;
 }
 
+/* Viewport-locked mobile/desktop gameplay shell with svh fallback + dvh */
+.game-shell-playing {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.game-shell-title {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+/* Container-aware 6x6 cutting mat so cells never overflow short viewports */
+.mat-grid-stage {
+  container-type: size;
+}
+
+.mat-grid-box {
+  width: min(100cqw, 100cqh, 368px);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+@media (max-height: 760px) {
+  .hide-on-short {
+    display: none;
+  }
+  .compact-on-short {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
 /* Tactile button shadow */
 .btn-tactile {
   box-shadow: 0 3px 0 #0f172a;

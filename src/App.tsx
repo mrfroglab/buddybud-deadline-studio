@@ -1188,8 +1188,16 @@ export default function App() {
   const tempStatus = getMeterStatus(laptopTemp, true);
   const mentalStatus = getMeterStatus(mental, false);
 
+  const isPlayingShell = screen === 'PLAYING' || screen === 'PAUSED';
+
   return (
-    <div className="studio-desk-bg relative min-h-screen w-full overflow-x-hidden py-3 px-2 sm:py-5 sm:px-4">
+    <div
+      className={`studio-desk-bg relative flex w-full flex-col overflow-x-hidden px-1.5 sm:px-4 ${
+        isPlayingShell
+          ? 'game-shell-playing pt-[max(6px,env(safe-area-inset-top))] pb-[max(6px,env(safe-area-inset-bottom))] sm:py-2.5'
+          : 'game-shell-title pt-[max(8px,env(safe-area-inset-top))] pb-[max(10px,env(safe-area-inset-bottom))] sm:py-4'
+      }`}
+    >
       {/* Subtle desk props on desktop edges to enhance top-down studio atmosphere */}
       <SetSquareRuler className="pointer-events-none fixed bottom-4 left-4 hidden h-44 w-44 -rotate-6 opacity-90 lg:block" />
       <div
@@ -1205,20 +1213,33 @@ export default function App() {
 
       {/* Main centered workspace (max-w-lg, responsive on mobile & desktop) */}
       <main
-        className={`relative z-10 mx-auto w-full max-w-lg ${shaking ? 'animate-shake' : ''}`}
+        className={`relative z-10 mx-auto flex w-full max-w-lg flex-col ${
+          isPlayingShell ? 'min-h-0 flex-1' : 'my-auto'
+        } ${shaking ? 'animate-shake' : ''}`}
       >
         {/* Top architectural drafting title strip */}
-        <header className="mb-2 flex items-center justify-between border-2 border-slate-900 bg-[#f8f5ec] px-3 py-1.5 shadow-[3px_3px_0_#0f172a]">
-          <div className="min-w-0 font-mono-tech text-[10px] font-bold tracking-wider text-slate-800 sm:text-[11px]">
+        <header
+          className={`flex shrink-0 items-center justify-between border-2 border-slate-900 bg-[#f8f5ec] px-2.5 shadow-[3px_3px_0_#0f172a] sm:px-3 ${
+            isPlayingShell ? 'mb-1.5 py-1' : 'mb-2 py-1.5'
+          }`}
+        >
+          <div className="min-w-0 truncate font-mono-tech text-[10px] font-bold tracking-wider text-slate-800 sm:text-[11px]">
             PROYEK: {diffConfig.projectCode} | SKALA 1:100
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5">
+            {isPlayingShell && (
+              <span className="hidden font-mono-tech text-[10px] font-bold text-slate-600 sm:inline">
+                Terbaik: <strong className="text-slate-950">{Math.max(bestScore, stats.score)}</strong>
+              </span>
+            )}
             {screen === 'PLAYING' && (
               <button
                 type="button"
                 onClick={() => setScreen('PAUSED')}
                 aria-label="Pause permainan"
-                className="flex h-7 w-7 items-center justify-center border-2 border-slate-900 bg-white hover:bg-slate-100 cursor-pointer"
+                className={`flex items-center justify-center border-2 border-slate-900 bg-white hover:bg-slate-100 cursor-pointer ${
+                  isPlayingShell ? 'h-6 w-6 sm:h-7 sm:w-7' : 'h-7 w-7'
+                }`}
               >
                 <Pause className="h-3.5 w-3.5" />
               </button>
@@ -1227,7 +1248,9 @@ export default function App() {
               type="button"
               onClick={() => setMuted((m) => !m)}
               aria-label={muted ? 'Aktifkan suara' : 'Bisukan suara'}
-              className="flex h-7 w-7 items-center justify-center border-2 border-slate-900 bg-white hover:bg-slate-100 cursor-pointer"
+              className={`flex items-center justify-center border-2 border-slate-900 bg-white hover:bg-slate-100 cursor-pointer ${
+                isPlayingShell ? 'h-6 w-6 sm:h-7 sm:w-7' : 'h-7 w-7'
+              }`}
             >
               {muted ? (
                 <VolumeX className="h-3.5 w-3.5 text-rose-700" />
@@ -1240,61 +1263,61 @@ export default function App() {
 
         {/* ============ TITLE SCREEN ============ */}
         {screen === 'TITLE' && (
-          <section className="kalkir-panel border-2 border-slate-900 p-4 shadow-[6px_6px_0_#0f172a] sm:p-5">
+          <section className="kalkir-panel border-2 border-slate-900 p-3 shadow-[6px_6px_0_#0f172a] sm:p-5">
             {/* Hero lockup */}
-            <div className="flex items-center gap-3 border-b-2 border-slate-900 pb-3.5">
-              <StudentAvatar caffeine={75} mental={70} temp={45} size={68} />
+            <div className="flex items-center gap-2.5 border-b-2 border-slate-900 pb-2.5 sm:gap-3 sm:pb-3.5">
+              <StudentAvatar caffeine={75} mental={70} temp={45} size={56} />
               <div className="min-w-0 flex-1">
-                <p className="font-mono-tech text-[10px] font-bold tracking-wider text-emerald-900">
+                <p className="font-mono-tech text-[9px] font-bold tracking-wider text-emerald-900 sm:text-[10px]">
                   21:00 WIB → 07:00 WIB · H-1 SIDANG
                 </p>
-                <h1 className="font-display text-2xl font-extrabold leading-[1.08] text-slate-900 sm:text-3xl">
+                <h1 className="font-display text-xl font-extrabold leading-[1.08] text-slate-900 sm:text-3xl">
                   DEADLINE STUDIO
                 </h1>
-                <p className="mt-1 text-xs font-medium italic text-slate-700">
+                <p className="mt-0.5 text-[11px] font-medium italic leading-snug text-slate-700 sm:mt-1 sm:text-xs">
                   "Render 98%, Lem Korea lengket di jari, Dosbing chat &lsquo;Bisa revisi dikit?&rsquo;"
                 </p>
               </div>
             </div>
 
             {/* Mini preview of cutting mat vibe */}
-            <div className="cutting-mat mt-3.5 flex items-center justify-between border-2 border-slate-900 px-3 py-2.5 text-white">
-              <div className="flex items-center gap-2.5">
-                <CutterKnifeIcon className="h-8 w-8 shrink-0" />
+            <div className="cutting-mat mt-2.5 flex items-center justify-between border-2 border-slate-900 px-2.5 py-2 text-white sm:mt-3.5 sm:px-3 sm:py-2.5">
+              <div className="flex items-center gap-2">
+                <CutterKnifeIcon className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
                 <div>
-                  <p className="font-display text-sm font-bold leading-tight">
+                  <p className="font-display text-xs font-bold leading-tight sm:text-sm">
                     Target: 100% Progress Sidang
                   </p>
-                  <p className="font-mono-tech text-[10px] text-emerald-100">
+                  <p className="font-mono-tech text-[9px] text-emerald-100 sm:text-[10px]">
                     Susun blok di grid 6x6 · RTH + Massa = Combo!
                   </p>
                 </div>
               </div>
-              <CoffeeCupIcon className="h-8 w-8 shrink-0" />
+              <CoffeeCupIcon className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
             </div>
 
             {/* Rules digest */}
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center font-mono-tech">
-              <div className="border border-slate-900 bg-white/90 p-2">
-                <p className="text-[10px] font-bold text-emerald-800">BARIS PENUH</p>
-                <p className="text-xs font-extrabold text-slate-900">+20% Prog</p>
+            <div className="mt-2 grid grid-cols-3 gap-1.5 text-center font-mono-tech sm:mt-3 sm:gap-2">
+              <div className="border border-slate-900 bg-white/90 p-1.5 sm:p-2">
+                <p className="text-[9px] font-bold text-emerald-800 sm:text-[10px]">BARIS PENUH</p>
+                <p className="text-[11px] font-extrabold text-slate-900 sm:text-xs">+20% Prog</p>
               </div>
-              <div className="border border-slate-900 bg-white/90 p-2">
-                <p className="text-[10px] font-bold text-amber-800">RTH + MASSA</p>
-                <p className="text-xs font-extrabold text-slate-900">+5% Combo</p>
+              <div className="border border-slate-900 bg-white/90 p-1.5 sm:p-2">
+                <p className="text-[9px] font-bold text-amber-800 sm:text-[10px]">RTH + MASSA</p>
+                <p className="text-[11px] font-extrabold text-slate-900 sm:text-xs">+5% Combo</p>
               </div>
-              <div className="border border-slate-900 bg-white/90 p-2">
-                <p className="text-[10px] font-bold text-rose-800">JAGA 3 BAR</p>
-                <p className="text-xs font-extrabold text-slate-900">Kafein/Suhu</p>
+              <div className="border border-slate-900 bg-white/90 p-1.5 sm:p-2">
+                <p className="text-[9px] font-bold text-rose-800 sm:text-[10px]">JAGA 3 BAR</p>
+                <p className="text-[11px] font-extrabold text-slate-900 sm:text-xs">Kafein/Suhu</p>
               </div>
             </div>
 
             {/* Difficulty selector */}
-            <div className="mt-4">
-              <p className="mb-1.5 font-mono-tech text-[11px] font-bold text-slate-800">
+            <div className="mt-2.5 sm:mt-4">
+              <p className="mb-1 font-mono-tech text-[10px] font-bold text-slate-800 sm:mb-1.5 sm:text-[11px]">
                 PILIH TINGKAT KESULITAN:
               </p>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-1.5 sm:gap-2">
                 {(['SEM3', 'SEM5', 'TA'] as DifficultyKey[]).map((key) => {
                   const cfg = DIFFICULTIES[key];
                   const active = difficulty === key;
@@ -1303,18 +1326,18 @@ export default function App() {
                       key={key}
                       type="button"
                       onClick={() => setDifficulty(key)}
-                      className={`btn-tactile flex items-center justify-between border-2 border-slate-900 px-3 py-2.5 text-left cursor-pointer ${
+                      className={`btn-tactile flex items-center justify-between gap-2 border-2 border-slate-900 px-2.5 py-2 text-left cursor-pointer sm:px-3 sm:py-2.5 ${
                         active
                           ? 'bg-emerald-700 text-white'
                           : 'bg-white text-slate-900 hover:bg-amber-50'
                       }`}
                     >
-                      <div>
-                        <p className="font-display text-sm font-extrabold leading-tight">
+                      <div className="min-w-0">
+                        <p className="font-display text-xs font-extrabold leading-tight sm:text-sm">
                           {cfg.label} — {cfg.subtitle}
                         </p>
                         <p
-                          className={`font-mono-tech text-[10px] ${
+                          className={`truncate font-mono-tech text-[9px] sm:text-[10px] ${
                             active ? 'text-emerald-100' : 'text-slate-600'
                           }`}
                         >
@@ -1326,7 +1349,7 @@ export default function App() {
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 border px-2 py-0.5 font-mono-tech text-[10px] font-bold ${
+                        className={`shrink-0 border px-1.5 py-0.5 font-mono-tech text-[9px] font-bold sm:px-2 sm:text-[10px] ${
                           active
                             ? 'border-emerald-200 bg-emerald-800 text-white'
                             : 'border-slate-900 bg-slate-100 text-slate-900'
@@ -1344,14 +1367,14 @@ export default function App() {
             <button
               type="button"
               onClick={() => startGame(difficulty)}
-              className="btn-tactile mt-4 flex w-full items-center justify-center gap-2 border-2 border-slate-900 bg-amber-400 px-4 py-3.5 font-display text-lg font-extrabold text-slate-950 hover:bg-amber-300 cursor-pointer"
+              className="btn-tactile mt-3 flex w-full items-center justify-center gap-2 border-2 border-slate-900 bg-amber-400 px-4 py-3 font-display text-base font-extrabold text-slate-950 hover:bg-amber-300 cursor-pointer sm:mt-4 sm:py-3.5 sm:text-lg"
             >
               <Play className="h-5 w-5 fill-slate-950" />
               Mulai Lembur Sekarang
             </button>
 
             {/* Archive certificates & best score */}
-            <div className="mt-2.5 flex items-center justify-between gap-2 border border-slate-900 bg-white/90 px-3 py-1.5 font-mono-tech text-[11px]">
+            <div className="mt-2 flex items-center justify-between gap-2 border border-slate-900 bg-white/90 px-2.5 py-1 font-mono-tech text-[10px] sm:mt-2.5 sm:px-3 sm:py-1.5 sm:text-[11px]">
               <span className="text-slate-600">Skor Terbaik Lokal</span>
               <strong className="text-slate-900">{bestScore} pts</strong>
             </div>
@@ -1360,7 +1383,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowArchiveModal(true)}
-                className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-slate-900 bg-white/90 py-2 font-mono-tech text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                className="mt-1.5 flex min-h-[38px] w-full items-center justify-center gap-1.5 border border-slate-900 bg-white/90 py-1.5 font-mono-tech text-[11px] font-bold text-slate-800 hover:bg-slate-100 cursor-pointer sm:mt-2 sm:min-h-[40px] sm:text-xs"
               >
                 <Trophy className="h-3.5 w-3.5 text-amber-600" />
                 Lihat Arsip Sertifikat Sidang ({certificates.length})
@@ -1371,22 +1394,32 @@ export default function App() {
 
         {/* ============ ACTIVE GAMEPLAY ============ */}
         {(screen === 'PLAYING' || screen === 'PAUSED') && (
-          <div className="space-y-2.5">
+          <div className="flex min-h-0 flex-1 flex-col gap-1.5 sm:gap-2">
             {/* HUD Card: Clock + Progress + Avatar */}
-            <section className="kalkir-panel border-2 border-slate-900 p-2.5 shadow-[4px_4px_0_#0f172a]">
-              <div className="flex items-center gap-2.5">
-                <StudentAvatar
-                  caffeine={caffeine}
-                  mental={mental}
-                  temp={laptopTemp}
-                  size={48}
-                />
+            <section className="kalkir-panel shrink-0 border-2 border-slate-900 p-1.5 shadow-[3px_3px_0_#0f172a] sm:p-2 sm:shadow-[4px_4px_0_#0f172a]">
+              <div className="flex items-center gap-2">
+                <div className="shrink-0 sm:hidden">
+                  <StudentAvatar
+                    caffeine={caffeine}
+                    mental={mental}
+                    temp={laptopTemp}
+                    size={36}
+                  />
+                </div>
+                <div className="hidden shrink-0 sm:block">
+                  <StudentAvatar
+                    caffeine={caffeine}
+                    mental={mental}
+                    temp={laptopTemp}
+                    size={44}
+                  />
+                </div>
 
-                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-1.5">
+                    <div className="flex min-w-0 items-baseline gap-1">
                       <span
-                        className={`font-mono-tech text-lg font-extrabold leading-none ${
+                        className={`font-mono-tech text-sm font-extrabold leading-none sm:text-lg ${
                           isFinal30s ? 'text-rose-700' : 'text-slate-900'
                         }`}
                       >
@@ -1396,22 +1429,22 @@ export default function App() {
                         ({formatRemainingMMSS(remainingSec)})
                       </span>
                     </div>
-                    <div className="font-mono-tech text-xs font-extrabold text-slate-900">
+                    <div className="shrink-0 font-mono-tech text-xs font-extrabold text-slate-900">
                       {stats.score} PTS
                     </div>
                   </div>
 
                   {/* Main Sidang Progress bar */}
                   <div>
-                    <div className="mb-0.5 flex justify-between font-mono-tech text-[10px] font-bold">
-                      <span className="text-emerald-900">
-                        PROGRESS MAKET &amp; SIDANG
+                    <div className="mb-0.5 flex justify-between font-mono-tech text-[9px] font-bold sm:text-[10px]">
+                      <span className="truncate text-emerald-900">
+                        PROGRESS SIDANG
                       </span>
-                      <span className="text-slate-900">
+                      <span className="shrink-0 text-slate-900">
                         {Math.round(progress)}% / 100%
                       </span>
                     </div>
-                    <div className="h-3 w-full overflow-hidden border-2 border-slate-900 bg-white">
+                    <div className="h-2.5 w-full overflow-hidden border-2 border-slate-900 bg-white sm:h-3">
                       <div
                         className="h-full bg-emerald-600 transition-all duration-200"
                         style={{ width: `${Math.min(100, progress)}%` }}
@@ -1422,349 +1455,376 @@ export default function App() {
               </div>
 
               {/* 3 Survival Meters */}
-              <div className="mt-2.5 grid grid-cols-3 gap-2">
+              <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:gap-2">
                 {/* Kafein */}
-                <div className="border border-slate-900 bg-white p-1.5">
-                  <div className="flex items-center justify-between gap-1">
-                    <CoffeeCupIcon className="h-4 w-4 shrink-0" steaming={caffeine > 30} />
-                    <span className="font-mono-tech text-[9px] font-bold text-slate-700">
+                <div className="border border-slate-900 bg-white px-1.5 py-1">
+                  <div className="flex items-center justify-between gap-0.5">
+                    <CoffeeCupIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" steaming={caffeine > 30} />
+                    <span className="font-mono-tech text-[8px] font-bold text-slate-700 sm:text-[9px]">
                       KAFEIN
                     </span>
-                    <span className="font-mono-tech text-[10px] font-extrabold text-slate-900">
+                    <span className="font-mono-tech text-[9px] font-extrabold text-slate-900 sm:text-[10px]">
                       {Math.round(caffeine)}%
                     </span>
                   </div>
-                  <div className="mt-1 h-2 w-full overflow-hidden border border-slate-900 bg-slate-100">
+                  <div className="mt-0.5 h-1.5 w-full overflow-hidden border border-slate-900 bg-slate-100 sm:mt-1 sm:h-2">
                     <div
                       className={`h-full transition-all duration-150 ${caffStatus.colorClass}`}
                       style={{ width: `${caffeine}%` }}
                     />
                   </div>
-                  <p className={`mt-0.5 font-mono-tech text-[8px] font-bold ${caffStatus.textClass}`}>
+                  <p className={`hide-on-short mt-0.5 font-mono-tech text-[8px] font-bold ${caffStatus.textClass}`}>
                     {caffStatus.label}{lofiBuffSec > 0 ? ' · REM' : ''}
                   </p>
                 </div>
 
                 {/* Suhu Laptop */}
-                <div className="border border-slate-900 bg-white p-1.5">
-                  <div className="flex items-center justify-between gap-1">
-                    <LaptopFanIcon className="h-4 w-4 shrink-0" hot={laptopTemp >= 75} />
-                    <span className="font-mono-tech text-[9px] font-bold text-slate-700">
+                <div className="border border-slate-900 bg-white px-1.5 py-1">
+                  <div className="flex items-center justify-between gap-0.5">
+                    <LaptopFanIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" hot={laptopTemp >= 75} />
+                    <span className="font-mono-tech text-[8px] font-bold text-slate-700 sm:text-[9px]">
                       SUHU
                     </span>
-                    <span className="font-mono-tech text-[10px] font-extrabold text-slate-900">
+                    <span className="font-mono-tech text-[9px] font-extrabold text-slate-900 sm:text-[10px]">
                       {Math.round(laptopTemp)}°
                     </span>
                   </div>
-                  <div className="mt-1 h-2 w-full overflow-hidden border border-slate-900 bg-slate-100">
+                  <div className="mt-0.5 h-1.5 w-full overflow-hidden border border-slate-900 bg-slate-100 sm:mt-1 sm:h-2">
                     <div
                       className={`h-full transition-all duration-150 ${tempStatus.colorClass}`}
                       style={{ width: `${laptopTemp}%` }}
                     />
                   </div>
-                  <p className={`mt-0.5 font-mono-tech text-[8px] font-bold ${tempStatus.textClass}`}>
+                  <p className={`hide-on-short mt-0.5 font-mono-tech text-[8px] font-bold ${tempStatus.textClass}`}>
                     {tempStatus.label}
                   </p>
                 </div>
 
                 {/* Mental */}
-                <div className="border border-slate-900 bg-white p-1.5">
-                  <div className="flex items-center justify-between gap-1">
+                <div className="border border-slate-900 bg-white px-1.5 py-1">
+                  <div className="flex items-center justify-between gap-0.5">
                     <Zap className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                    <span className="font-mono-tech text-[9px] font-bold text-slate-700">
+                    <span className="font-mono-tech text-[8px] font-bold text-slate-700 sm:text-[9px]">
                       MENTAL
                     </span>
-                    <span className="font-mono-tech text-[10px] font-extrabold text-slate-900">
+                    <span className="font-mono-tech text-[9px] font-extrabold text-slate-900 sm:text-[10px]">
                       {Math.round(mental)}%
                     </span>
                   </div>
-                  <div className="mt-1 h-2 w-full overflow-hidden border border-slate-900 bg-slate-100">
+                  <div className="mt-0.5 h-1.5 w-full overflow-hidden border border-slate-900 bg-slate-100 sm:mt-1 sm:h-2">
                     <div
                       className={`h-full transition-all duration-150 ${mentalStatus.colorClass}`}
                       style={{ width: `${mental}%` }}
                     />
                   </div>
-                  <p className={`mt-0.5 font-mono-tech text-[8px] font-bold ${mentalStatus.textClass}`}>
+                  <p className={`hide-on-short mt-0.5 font-mono-tech text-[8px] font-bold ${mentalStatus.textClass}`}>
                     {mentalStatus.label}
                   </p>
                 </div>
               </div>
-
-              {/* Compact toast banner */}
-              {statusBanner && (
-                <div className="mt-2 border border-slate-900 bg-amber-100 px-2.5 py-1 text-center font-mono-tech text-[10px] font-bold text-slate-900">
-                  {statusBanner}
-                </div>
-              )}
             </section>
 
-            {/* 6x6 Architectural Cutting Mat Board */}
-            <section className="cutting-mat relative border-2 border-slate-900 p-2.5 shadow-[5px_5px_0_#0f172a] sm:p-3">
+            {/* 6x6 Architectural Cutting Mat Board (flexible height inside viewport) */}
+            <section className="cutting-mat relative flex min-h-0 flex-1 flex-col border-2 border-slate-900 p-1.5 shadow-[4px_4px_0_#0f172a] sm:p-2 sm:shadow-[5px_5px_0_#0f172a]">
               {/* Top utility strip inside cutting mat */}
-              <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="mb-1 flex shrink-0 items-center justify-between gap-2">
                 <div className="font-mono-tech text-[10px] font-bold text-amber-300">
-                  CUTTING MAT 6x6 · CM
+                  CUTTING MAT 6x6
                 </div>
                 <button
                   type="button"
                   onClick={handleRenderClick}
                   disabled={renderCooldownSec > 0}
-                  className={`btn-tactile flex items-center gap-1 border-2 border-slate-900 px-2.5 py-1 font-mono-tech text-[10px] font-extrabold cursor-pointer ${
+                  className={`btn-tactile flex items-center gap-1 border-2 border-slate-900 px-2 py-0.5 font-mono-tech text-[10px] font-extrabold cursor-pointer sm:px-2.5 sm:py-0.5 ${
                     renderCooldownSec > 0
                       ? 'bg-slate-300 text-slate-600 cursor-not-allowed'
                       : 'bg-sky-300 text-slate-950 hover:bg-sky-200'
                   }`}
                 >
-                  <Cpu className="h-3.5 w-3.5" />
+                  <Cpu className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   {renderCooldownSec > 0
                     ? `Render (${renderCooldownSec.toFixed(1)}s)`
                     : 'Render (+7% | +Suhu)'}
                 </button>
               </div>
 
-              {/* Ruler top indices + Grid */}
-              <div className="mx-auto w-full max-w-[360px]">
-                <div className="mb-1 grid grid-cols-[18px_repeat(6,1fr)] gap-1 text-center font-mono-tech text-[9px] font-bold text-white/75">
-                  <span />
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <span key={n}>{n}</span>
-                  ))}
-                </div>
-
-                <div
-                  className="relative touch-none select-none"
-                  onMouseLeave={() => setHoverCell(null)}
-                  onPointerDown={handleGridPointerDown}
-                  onPointerMove={handleGridPointerMove}
-                  onPointerUp={handleGridPointerUp}
-                  onPointerCancel={handleGridPointerCancel}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    rotateCurrentPiece();
-                  }}
-                >
-                  <div className="grid gap-1">
-                    {grid.map((rowArr, r) => (
-                      <div
-                        key={r}
-                        className="grid grid-cols-[18px_repeat(6,1fr)] items-center gap-1"
-                      >
-                        <span className="text-center font-mono-tech text-[9px] font-bold text-white/75">
-                          {String.fromCharCode(65 + r)}
-                        </span>
-                        {rowArr.map((cell, c) => {
-                          const coordKey = `${r}-${c}`;
-                          const isGhost = ghostInfo.coords.has(coordKey);
-                          const isClearing = clearingCoords.has(coordKey);
-                          const tpl =
-                            cell && cell.type !== 'lem' ? getTemplate(cell.type) : null;
-
-                          let cellBg = 'bg-emerald-950/35 border-white/25 hover:border-amber-300/70';
-                          if (cell) {
-                            cellBg =
-                              cell.type === 'lem'
-                                ? 'bg-yellow-300 border-slate-900'
-                                : `${tpl?.fillClass ?? 'bg-slate-400'} ${tpl?.borderClass ?? 'border-slate-900'}`;
-                          }
-                          if (isGhost) {
-                            cellBg = ghostInfo.valid
-                              ? 'bg-emerald-400/70 border-lime-200 ring-1 ring-lime-200'
-                              : 'bg-rose-500/70 border-rose-200 ring-1 ring-rose-200';
-                          }
-
-                          return (
-                            <button
-                              key={coordKey}
-                              type="button"
-                              data-grid-cell={coordKey}
-                              onMouseEnter={() => setHoverCell({ row: r, col: c })}
-                              onFocus={() => setHoverCell({ row: r, col: c })}
-                              onClick={() => {
-                                if (Date.now() < skipClickUntilRef.current) return;
-                                placePieceAt(r, c);
-                              }}
-                              aria-label={`Sel ${String.fromCharCode(65 + r)}${c + 1}${cell ? `, terisi ${cell.type}` : ', kosong'}`}
-                              className={`relative aspect-square w-full overflow-hidden border-2 transition-colors duration-75 cursor-pointer ${cellBg} ${
-                                isClearing
-                                  ? 'animate-line-clear'
-                                  : cell
-                                    ? 'animate-cell-pop shadow-[inset_0_-2px_0_rgba(15,23,42,0.3)]'
-                                    : ''
-                              }`}
-                            >
-                              {cell && (
-                                <BlockCellArtwork
-                                  type={cell.type}
-                                  locked={cell.locked}
-                                />
-                              )}
-                              {isGhost && !cell && currentPiece && (
-                                <div className="flex h-full w-full items-center justify-center font-mono-tech text-[10px] font-bold text-slate-950/70">
-                                  {ghostInfo.valid ? '+' : '×'}
-                                </div>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+              {/* Ruler top indices + Grid scaled via container query units */}
+              <div className="mat-grid-stage flex min-h-0 flex-1 items-center justify-center">
+                <div className="mat-grid-box">
+                  <div className="mb-0.5 grid grid-cols-[14px_repeat(6,1fr)] gap-[3px] text-center font-mono-tech text-[8px] font-bold text-white/75 sm:mb-1 sm:grid-cols-[18px_repeat(6,1fr)] sm:gap-1 sm:text-[9px]">
+                    <span />
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <span key={n}>{n}</span>
                     ))}
                   </div>
 
-                  {/* Floating Score / Combo texts */}
-                  {floatingTexts.map((ft) => (
-                    <div
-                      key={ft.id}
-                      style={{
-                        left: `${((ft.col + 0.8) / 6.4) * 100}%`,
-                        top: `${((ft.row + 0.4) / 6) * 100}%`,
-                      }}
-                      className="animate-float-up pointer-events-none absolute z-30 text-center"
-                    >
-                      <div
-                        className={`font-display text-sm font-extrabold drop-shadow-[0_2px_0_#0f172a] sm:text-base ${ft.colorClass}`}
-                      >
-                        {ft.text}
-                      </div>
-                      {ft.subtext && (
-                        <div className="whitespace-nowrap font-mono-tech text-[9px] font-bold text-white drop-shadow-[0_1px_0_#0f172a]">
-                          {ft.subtext}
+                  <div
+                    className="relative touch-none select-none"
+                    onMouseLeave={() => setHoverCell(null)}
+                    onPointerDown={handleGridPointerDown}
+                    onPointerMove={handleGridPointerMove}
+                    onPointerUp={handleGridPointerUp}
+                    onPointerCancel={handleGridPointerCancel}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      rotateCurrentPiece();
+                    }}
+                  >
+                    <div className="grid gap-[3px] sm:gap-1">
+                      {grid.map((rowArr, r) => (
+                        <div
+                          key={r}
+                          className="grid grid-cols-[14px_repeat(6,1fr)] items-center gap-[3px] sm:grid-cols-[18px_repeat(6,1fr)] sm:gap-1"
+                        >
+                          <span className="text-center font-mono-tech text-[8px] font-bold text-white/75 sm:text-[9px]">
+                            {String.fromCharCode(65 + r)}
+                          </span>
+                          {rowArr.map((cell, c) => {
+                            const coordKey = `${r}-${c}`;
+                            const isGhost = ghostInfo.coords.has(coordKey);
+                            const isClearing = clearingCoords.has(coordKey);
+                            const tpl =
+                              cell && cell.type !== 'lem' ? getTemplate(cell.type) : null;
+
+                            let cellBg = 'bg-emerald-950/35 border-white/25 hover:border-amber-300/70';
+                            if (cell) {
+                              cellBg =
+                                cell.type === 'lem'
+                                  ? 'bg-yellow-300 border-slate-900'
+                                  : `${tpl?.fillClass ?? 'bg-slate-400'} ${tpl?.borderClass ?? 'border-slate-900'}`;
+                            }
+                            if (isGhost) {
+                              cellBg = ghostInfo.valid
+                                ? 'bg-emerald-400/70 border-lime-200 ring-1 ring-lime-200'
+                                : 'bg-rose-500/70 border-rose-200 ring-1 ring-rose-200';
+                            }
+
+                            return (
+                              <button
+                                key={coordKey}
+                                type="button"
+                                data-grid-cell={coordKey}
+                                onMouseEnter={() => setHoverCell({ row: r, col: c })}
+                                onFocus={() => setHoverCell({ row: r, col: c })}
+                                onClick={() => {
+                                  if (Date.now() < skipClickUntilRef.current) return;
+                                  placePieceAt(r, c);
+                                }}
+                                aria-label={`Sel ${String.fromCharCode(65 + r)}${c + 1}${cell ? `, terisi ${cell.type}` : ', kosong'}`}
+                                className={`relative aspect-square w-full overflow-hidden border-[1.5px] transition-colors duration-75 cursor-pointer sm:border-2 ${cellBg} ${
+                                  isClearing
+                                    ? 'animate-line-clear'
+                                    : cell
+                                      ? 'animate-cell-pop shadow-[inset_0_-2px_0_rgba(15,23,42,0.3)]'
+                                      : ''
+                                }`}
+                              >
+                                {cell && (
+                                  <BlockCellArtwork
+                                    type={cell.type}
+                                    locked={cell.locked}
+                                  />
+                                )}
+                                {isGhost && !cell && currentPiece && (
+                                  <div className="flex h-full w-full items-center justify-center font-mono-tech text-[10px] font-bold text-slate-950/70">
+                                    {ghostInfo.valid ? '+' : '×'}
+                                  </div>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
-                      )}
+                      ))}
                     </div>
-                  ))}
+
+                    {/* Floating Score / Combo texts */}
+                    {floatingTexts.map((ft) => (
+                      <div
+                        key={ft.id}
+                        style={{
+                          left: `${((ft.col + 0.8) / 6.4) * 100}%`,
+                          top: `${((ft.row + 0.4) / 6) * 100}%`,
+                        }}
+                        className="animate-float-up pointer-events-none absolute z-30 text-center"
+                      >
+                        <div
+                          className={`font-display text-sm font-extrabold drop-shadow-[0_2px_0_#0f172a] sm:text-base ${ft.colorClass}`}
+                        >
+                          {ft.text}
+                        </div>
+                        {ft.subtext && (
+                          <div className="whitespace-nowrap font-mono-tech text-[9px] font-bold text-white drop-shadow-[0_1px_0_#0f172a]">
+                            {ft.subtext}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-2 flex items-center justify-between gap-2 font-mono-tech text-[9px] text-emerald-100/90">
-                <span>Ketuk atau geser di grid · Klik kanan / R = putar</span>
-                <span className="shrink-0">Approved: {stats.linesCleared}</span>
+              <div className="mt-1 flex h-[18px] shrink-0 items-center justify-between gap-2 font-mono-tech text-[9px] text-emerald-100/90">
+                {statusBanner ? (
+                  <span className="min-w-0 flex-1 truncate border border-slate-900 bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold leading-none text-slate-950">
+                    {statusBanner}
+                  </span>
+                ) : (
+                  <span className="truncate">Ketuk/geser blok · R / klik kanan = putar</span>
+                )}
+                <span className="shrink-0 font-bold">Approved: {stats.linesCleared}</span>
               </div>
             </section>
 
-            {/* Active Piece & Queue Tray */}
+            {/* Active Piece & Queue Tray (compact single-row on mobile!) */}
             {currentPiece && (
-              <section className="kalkir-panel border-2 border-slate-900 p-2.5 shadow-[4px_4px_0_#0f172a]">
-                <div className="flex items-center gap-3">
+              <section className="kalkir-panel compact-on-short shrink-0 border-2 border-slate-900 p-1.5 shadow-[3px_3px_0_#0f172a] sm:p-2 sm:shadow-[4px_4px_0_#0f172a]">
+                <div className="flex items-center gap-2 sm:gap-2.5">
                   {/* Active Piece Display */}
-                  <div className="flex flex-1 items-center gap-2.5 min-w-0">
-                    <div className="flex h-[74px] w-[74px] shrink-0 items-center justify-center border-2 border-slate-900 bg-emerald-950/10 p-1">
+                  <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center border-2 border-slate-900 bg-emerald-950/10 p-0.5 sm:h-[66px] sm:w-[66px] sm:p-1">
+                    <div className="flex items-center justify-center sm:hidden">
                       <PiecePreview
                         type={currentPiece.type}
                         matrix={currentPiece.matrix}
-                        cellSize={18}
+                        cellSize={13}
                       />
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-mono-tech text-[9px] font-bold text-slate-600">
-                        BLOK AKTIF ({currentPiece.rotation}°)
-                      </p>
-                      <p className="font-display truncate text-sm font-extrabold text-slate-900">
-                        {getTemplate(currentPiece.type).name}
-                      </p>
-                      <p className="font-mono-tech text-[10px] font-bold text-emerald-800">
-                        {getTemplate(currentPiece.type).description}
-                      </p>
-                      {!canCurrentFitAnywhere && (
-                        <button
-                          type="button"
-                          onClick={discardCurrentPiece}
-                          className="mt-1 inline-flex items-center gap-1 border border-rose-900 bg-rose-100 px-1.5 py-0.5 font-mono-tech text-[9px] font-bold text-rose-900 hover:bg-rose-200 cursor-pointer"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                          Penuh! Buang (-4% Mental)
-                        </button>
-                      )}
+                    <div className="hidden items-center justify-center sm:flex">
+                      <PiecePreview
+                        type={currentPiece.type}
+                        matrix={currentPiece.matrix}
+                        cellSize={16}
+                      />
                     </div>
+                  </div>
+
+                  {/* Piece Info + Inline Next Queue on mobile */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="truncate font-mono-tech text-[9px] font-bold text-slate-600">
+                        AKTIF ({currentPiece.rotation}°) · {getTemplate(currentPiece.type).description}
+                      </p>
+                    </div>
+                    <p className="font-display truncate text-xs font-extrabold leading-tight text-slate-900 sm:text-sm">
+                      {getTemplate(currentPiece.type).name}
+                    </p>
+                    {!canCurrentFitAnywhere ? (
+                      <button
+                        type="button"
+                        onClick={discardCurrentPiece}
+                        className="mt-0.5 inline-flex items-center gap-1 border border-rose-900 bg-rose-100 px-1.5 py-0.5 font-mono-tech text-[9px] font-bold text-rose-900 hover:bg-rose-200 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Buang (-4% Mental)
+                      </button>
+                    ) : (
+                      <div className="mt-0.5 flex items-center gap-1.5 sm:hidden">
+                        <span className="font-mono-tech text-[8px] font-bold text-slate-500">NEXT:</span>
+                        {queue.slice(1, 3).map((item) => (
+                          <div
+                            key={item.uid}
+                            className="flex items-center gap-1 border border-slate-400 bg-white/85 px-1 py-0.5"
+                          >
+                            <PiecePreview
+                              type={item.type}
+                              matrix={item.matrix}
+                              cellSize={5}
+                            />
+                            <span className="font-mono-tech text-[8px] font-bold text-slate-700">
+                              {getTemplate(item.type).shortName}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Rotate Button */}
                   <button
                     type="button"
                     onClick={rotateCurrentPiece}
-                    className="btn-tactile flex h-[62px] shrink-0 flex-col items-center justify-center gap-0.5 border-2 border-slate-900 bg-amber-300 px-3 font-mono-tech text-[10px] font-extrabold text-slate-950 hover:bg-amber-200 cursor-pointer"
+                    className="btn-tactile flex h-[54px] shrink-0 flex-col items-center justify-center gap-0.5 border-2 border-slate-900 bg-amber-300 px-2.5 font-mono-tech text-[9px] font-extrabold text-slate-950 hover:bg-amber-200 cursor-pointer sm:h-[60px] sm:px-3 sm:text-[10px]"
                   >
-                    <RotateCw className="h-5 w-5" />
-                    <span>Putar 90°</span>
+                    <RotateCw className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <span>Putar</span>
                   </button>
 
                   {/* Next Queue (desktop/sm+) */}
-                  <div className="hidden border-l-2 border-dashed border-slate-400 pl-2.5 sm:flex sm:flex-col sm:items-center sm:gap-1">
+                  <div className="hidden border-l-2 border-dashed border-slate-400 pl-2 sm:flex sm:flex-col sm:items-center sm:gap-1">
                     <span className="font-mono-tech text-[8px] font-bold text-slate-500">
                       BERIKUTNYA
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       {queue.slice(1, 3).map((item) => (
                         <div
                           key={item.uid}
-                          className="flex h-10 w-10 items-center justify-center border border-slate-400 bg-white/80 p-0.5 opacity-85"
+                          className="flex h-9 w-9 items-center justify-center border border-slate-400 bg-white/80 p-0.5 opacity-85"
                         >
                           <PiecePreview
                             type={item.type}
                             matrix={item.matrix}
-                            cellSize={9}
+                            cellSize={8}
                           />
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
-
-                {/* Mobile Next Queue strip */}
-                <div className="mt-2 flex items-center justify-between border-t border-dashed border-slate-400 pt-1.5 sm:hidden">
-                  <span className="font-mono-tech text-[9px] font-bold text-slate-600">
-                    ANTRIAN BERIKUTNYA:
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {queue.slice(1, 3).map((item) => (
-                      <div
-                        key={item.uid}
-                        className="flex items-center gap-1.5 border border-slate-400 bg-white/85 px-1.5 py-0.5"
-                      >
-                        <PiecePreview
-                          type={item.type}
-                          matrix={item.matrix}
-                          cellSize={7}
-                        />
-                        <span className="font-mono-tech text-[9px] font-bold text-slate-700">
-                          {getTemplate(item.type).shortName}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </section>
             )}
 
-            {/* 4 Emergency Action Buttons (Cooldown System) */}
-            <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {/* 4 Emergency Action Buttons (always 1 compact 4-col row!) */}
+            <section className="grid shrink-0 grid-cols-4 gap-1.5 sm:gap-2">
               {EMERGENCY_ACTIONS.map((action) => {
                 const cd = cooldowns[action.key];
                 const ready = cd <= 0;
+                const shortLabel =
+                  action.key === 'kopi'
+                    ? 'Kopi'
+                    : action.key === 'kipas'
+                      ? 'Kipas'
+                      : action.key === 'lem'
+                        ? 'Lem'
+                        : 'Musik';
+                const shortEffect =
+                  action.key === 'kopi'
+                    ? '+30% Kaf'
+                    : action.key === 'kipas'
+                      ? '-35° Suhu'
+                      : action.key === 'lem'
+                        ? 'Tambal 2'
+                        : '+25% Men';
                 return (
                   <button
                     key={action.key}
                     type="button"
                     disabled={!ready}
                     onClick={() => handleEmergencyAction(action.key)}
-                    className={`btn-tactile relative flex flex-col items-center justify-center overflow-hidden border-2 p-2 text-center cursor-pointer ${
+                    aria-label={`${action.label}: ${action.effectText} (${action.costText})`}
+                    className={`btn-tactile compact-on-short relative flex min-h-[52px] flex-col items-center justify-center overflow-hidden border-2 px-1 py-1 text-center cursor-pointer sm:min-h-[56px] sm:p-1.5 ${
                       ready
                         ? action.accentClass
                         : 'border-slate-700 bg-slate-200 opacity-75 cursor-not-allowed'
                     }`}
                   >
                     <div className="mb-0.5 flex items-center gap-1">
-                      {action.key === 'kopi' && <CoffeeCupIcon className="h-5 w-5" steaming={ready} />}
-                      {action.key === 'kipas' && <Wind className="h-5 w-5 text-sky-700" />}
-                      {action.key === 'lem' && <GlueBottleIcon className="h-5 w-5" />}
-                      {action.key === 'musik' && <HeadphonesIcon className="h-5 w-5" />}
+                      {action.key === 'kopi' && <CoffeeCupIcon className="h-4 w-4 sm:h-5 sm:w-5" steaming={ready} />}
+                      {action.key === 'kipas' && <Wind className="h-4 w-4 text-sky-700 sm:h-5 sm:w-5" />}
+                      {action.key === 'lem' && <GlueBottleIcon className="h-4 w-4 sm:h-5 sm:w-5" />}
+                      {action.key === 'musik' && <HeadphonesIcon className="h-4 w-4 sm:h-5 sm:w-5" />}
                     </div>
-                    <span className="font-display text-xs font-extrabold leading-tight text-slate-900">
+                    <span className="font-display text-[10px] font-extrabold leading-tight text-slate-900 sm:hidden">
+                      {shortLabel}
+                    </span>
+                    <span className="hidden font-display text-[11px] font-extrabold leading-tight text-slate-900 sm:inline">
                       {action.label}
                     </span>
-                    <span className="font-mono-tech text-[9px] font-bold text-slate-800">
+                    <span className="font-mono-tech text-[8px] font-bold leading-tight text-slate-800 sm:hidden">
+                      {ready ? shortEffect : `CD ${Math.ceil(cd)}s`}
+                    </span>
+                    <span className="hidden font-mono-tech text-[9px] font-bold leading-tight text-slate-800 sm:inline">
                       {ready ? action.effectText : `CD ${Math.ceil(cd)}s`}
                     </span>
-                    <span className="font-mono-tech text-[8px] font-medium text-slate-600">
+                    <span className="hidden font-mono-tech text-[8px] font-medium text-slate-600 sm:inline">
                       [{action.hotkey}] {action.costText}
                     </span>
                   </button>
@@ -1775,13 +1835,10 @@ export default function App() {
         )}
 
         {/* Footer kredit & navigasi Buddybud */}
-        <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-2 border-slate-900 bg-[#f8f5ec] px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] font-mono-tech text-[11px] text-slate-700 shadow-[3px_3px_0_#0f172a]">
-          <div className="leading-snug">
-            <span>Terbaik: </span>
-            <strong className="text-slate-950">{Math.max(bestScore, stats.score)}</strong>
-            <span className="mx-1.5 text-slate-400">·</span>
-            <span>
-              Karya asli{' '}
+        {isPlayingShell ? (
+          <footer className="mt-1.5 flex shrink-0 items-center justify-between gap-2 border-2 border-slate-900 bg-[#f8f5ec] px-2.5 py-1 font-mono-tech text-[10px] text-slate-700 shadow-[2px_2px_0_#0f172a]">
+            <span className="truncate">
+              Karya{' '}
               <a
                 href="https://github.com/nabighahnailatulchrisnagara/nabighahnailatulchrisnagara"
                 target="_blank"
@@ -1790,23 +1847,55 @@ export default function App() {
               >
                 Nabighah
               </a>
+              <span className="mx-1 text-slate-400">·</span>
+              <a
+                href="https://buddybud.hallojanu.me"
+                className="font-bold text-slate-900 underline hover:text-emerald-800"
+              >
+                Buddybud
+              </a>
             </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href="https://buddybud.hallojanu.me"
-              className="font-bold text-slate-900 underline hover:text-emerald-800"
-            >
-              Kembali ke Buddybud
-            </a>
             <a
               href="https://buddybud.hallojanu.me/?vote=sidang"
-              className="border-2 border-slate-900 bg-amber-300 px-2 py-0.5 font-bold text-slate-950 hover:bg-amber-200"
+              className="shrink-0 border border-slate-900 bg-amber-300 px-1.5 py-0.5 text-[9px] font-bold text-slate-950 hover:bg-amber-200"
             >
-              Vote game ini
+              Vote
             </a>
-          </div>
-        </footer>
+          </footer>
+        ) : (
+          <footer className="mt-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 border-2 border-slate-900 bg-[#f8f5ec] px-3 py-2 font-mono-tech text-[11px] text-slate-700 shadow-[3px_3px_0_#0f172a]">
+            <div className="leading-snug">
+              <span>Terbaik: </span>
+              <strong className="text-slate-950">{Math.max(bestScore, stats.score)}</strong>
+              <span className="mx-1.5 text-slate-400">·</span>
+              <span>
+                Karya asli{' '}
+                <a
+                  href="https://github.com/nabighahnailatulchrisnagara/nabighahnailatulchrisnagara"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold text-slate-900 underline hover:text-emerald-800"
+                >
+                  Nabighah
+                </a>
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="https://buddybud.hallojanu.me"
+                className="font-bold text-slate-900 underline hover:text-emerald-800"
+              >
+                Kembali ke Buddybud
+              </a>
+              <a
+                href="https://buddybud.hallojanu.me/?vote=sidang"
+                className="border-2 border-slate-900 bg-amber-300 px-2 py-0.5 font-bold text-slate-950 hover:bg-amber-200"
+              >
+                Vote game ini
+              </a>
+            </div>
+          </footer>
+        )}
       </main>
 
       {/* Pause Overlay */}
